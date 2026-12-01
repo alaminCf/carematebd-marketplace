@@ -65,6 +65,11 @@ class AdminAction extends Model
             'location.created' => 'Added Service Location',
             'location.toggled' => 'Toggled Location Status',
             'settings.updated' => 'Updated Platform Settings',
+            'blog.created' => 'Published / Created Blog Post',
+            'blog.updated' => 'Edited Blog Post',
+            'blog.status_toggled' => 'Toggled Blog Publish Status',
+            'blog.featured_toggled' => 'Toggled Featured Blog Post',
+            'blog.deleted' => 'Deleted Blog Post',
         ];
 
         if (isset($map[$this->action])) {

@@ -43,6 +43,12 @@
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
+    <url>
+        <loc>{{ route('blog.index') }}</loc>
+        <lastmod>{{ now()->toAtomString() }}</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.9</priority>
+    </url>
 
     <!-- Specialized Care Services -->
     @foreach ($services as $service)
@@ -60,6 +66,16 @@
         <loc>{{ route('marketplace.show', $caregiver->slug) }}</loc>
         <lastmod>{{ $caregiver->updated_at?->toAtomString() ?? now()->toAtomString() }}</lastmod>
         <changefreq>daily</changefreq>
+        <priority>0.8</priority>
+    </url>
+    @endforeach
+
+    <!-- Published CareMate BD Blog Articles -->
+    @foreach ($blogPosts ?? [] as $post)
+    <url>
+        <loc>{{ route('blog.show', $post->slug) }}</loc>
+        <lastmod>{{ $post->updated_at?->toAtomString() ?? now()->toAtomString() }}</lastmod>
+        <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     @endforeach

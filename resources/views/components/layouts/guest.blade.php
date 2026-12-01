@@ -1040,6 +1040,7 @@
                 <a href="{{ route('services.index') }}" style="white-space: nowrap; font-weight: 600; color: var(--text-secondary); font-size: 0.92rem; text-decoration: none; padding: 0.35rem 0.2rem;">{{ __('Services') }}</a>
                 <a href="{{ route('marketplace.index') }}" style="white-space: nowrap; font-weight: 600; color: var(--text-secondary); font-size: 0.92rem; text-decoration: none; padding: 0.35rem 0.2rem;">{{ __('Caregivers') }}</a>
                 <a href="{{ route('how-it-works') }}" style="white-space: nowrap; font-weight: 600; color: var(--text-secondary); font-size: 0.92rem; text-decoration: none; padding: 0.35rem 0.2rem;">{{ __('How It Works') }}</a>
+                <a href="{{ route('blog.index') }}" style="white-space: nowrap; font-weight: 600; color: var(--text-secondary); font-size: 0.92rem; text-decoration: none; padding: 0.35rem 0.2rem;">{{ __('Blog') }}</a>
                 <a href="{{ route('about') }}" style="white-space: nowrap; font-weight: 600; color: var(--text-secondary); font-size: 0.92rem; text-decoration: none; padding: 0.35rem 0.2rem;">{{ __('About') }}</a>
                 <a href="{{ route('faq') }}" style="white-space: nowrap; font-weight: 600; color: var(--text-secondary); font-size: 0.92rem; text-decoration: none; padding: 0.35rem 0.2rem;">{{ __('FAQ') }}</a>
                 <a href="{{ route('contact') }}" style="white-space: nowrap; font-weight: 600; color: var(--text-secondary); font-size: 0.92rem; text-decoration: none; padding: 0.35rem 0.2rem;">{{ __('Contact') }}</a>
@@ -1127,6 +1128,10 @@
                 </a>
                 <a href="{{ route('about') }}" class="mobile-nav-link">
                     <span>🛡️ {{ __('Safety & Verification') }}</span>
+                    <span>→</span>
+                </a>
+                <a href="{{ route('blog.index') }}" class="mobile-nav-link">
+                    <span>📰 {{ __('Blog & Care Guides') }}</span>
                     <span>→</span>
                 </a>
                 <a href="{{ route('faq') }}" class="mobile-nav-link">
@@ -1243,6 +1248,7 @@
                         <ul class="footer-list">
                             <li><a href="{{ route('how-it-works') }}">{{ __('How CareMate Works') }}</a></li>
                             <li><a href="{{ route('about') }}">{{ __('Safety & Verification') }}</a></li>
+                            <li><a href="{{ route('blog.index') }}">{{ __('CareMate Blog & Guides') }}</a></li>
                             <li><a href="{{ route('caregiver.register') }}">{{ __('Apply as a Caregiver') }}</a></li>
                             <li><a href="{{ route('faq') }}">{{ __('Frequently Asked Questions') }}</a></li>
                             <li><a href="{{ route('contact') }}">{{ __('Care Coordination Desk') }}</a></li>

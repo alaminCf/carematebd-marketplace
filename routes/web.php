@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminBlogController;
 use App\Http\Controllers\Admin\AdminBookingController;
 use App\Http\Controllers\Admin\AdminCaregiverController;
 use App\Http\Controllers\Admin\AdminClientController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Admin\AdminSupportController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BlogController;
 use App\Http\Controllers\Caregiver\CaregiverDashboardController;
 use App\Http\Controllers\CaregiverRegistrationController;
 use App\Http\Controllers\Client\ClientDashboardController;
@@ -44,6 +46,9 @@ Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('servic
 
 Route::get('/caregivers', [MarketplaceController::class, 'index'])->name('marketplace.index');
 Route::get('/caregivers/{slug}', [MarketplaceController::class, 'show'])->name('marketplace.show');
+
+Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 
 Route::get('/sitemap.xml', [HomeController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [HomeController::class, 'robots'])->name('robots');
@@ -269,6 +274,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->as('admin.')->group(
     Route::get('/contact-messages', [AdminContactMessageController::class, 'index'])->name('contact-messages.index');
     Route::post('/contact-messages/{contactMessage}/toggle-read', [AdminContactMessageController::class, 'toggleRead'])->name('contact-messages.toggle-read');
     Route::delete('/contact-messages/{contactMessage}', [AdminContactMessageController::class, 'destroy'])->name('contact-messages.destroy');
+
+    // Blog & Editorial Management
+    Route::get('/blogs', [AdminBlogController::class, 'index'])->name('blogs.index');
+    Route::post('/blogs', [AdminBlogController::class, 'store'])->name('blogs.store');
+    Route::get('/blogs/{blogPost}/edit', [AdminBlogController::class, 'edit'])->name('blogs.edit');
+    Route::put('/blogs/{blogPost}', [AdminBlogController::class, 'update'])->name('blogs.update');
+    Route::post('/blogs/{blogPost}/toggle-publish', [AdminBlogController::class, 'togglePublish'])->name('blogs.toggle-publish');
+    Route::post('/blogs/{blogPost}/toggle-featured', [AdminBlogController::class, 'toggleFeatured'])->name('blogs.toggle-featured');
+    Route::delete('/blogs/{blogPost}', [AdminBlogController::class, 'destroy'])->name('blogs.destroy');
 
     // Reports, Settings & Audit Logs
     Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');

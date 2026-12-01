@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\BookingStatus;
 use App\Enums\CaregiverStatus;
 use App\Mail\ContactInquiryMail;
+use App\Models\BlogPost;
 use App\Models\Booking;
 use App\Models\Caregiver;
 use App\Models\ContactMessage;
@@ -242,8 +243,10 @@ class HomeController extends Controller
     {
         $services = Service::where('is_active', true)->get();
         $caregivers = Caregiver::publiclyVisible()->get();
+        BlogPost::ensureTableExistsAndSeeded();
+        $blogPosts = BlogPost::published()->orderByDesc('published_at')->get();
 
-        $content = view('pages.sitemap', compact('services', 'caregivers'))->render();
+        $content = view('pages.sitemap', compact('services', 'caregivers', 'blogPosts'))->render();
 
         return response($content, 200, [
             'Content-Type' => 'application/xml; charset=utf-8',
