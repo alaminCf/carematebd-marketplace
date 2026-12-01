@@ -103,7 +103,39 @@ jobs:
               ftp.set_pasv(True)
               print(f"Connected to {host} as {user}, PWD={ftp.pwd()}")
 
-              for target_base in [remote_base, '/domains/beta.carematebd.com']:
+              for target_base in [remote_base]:
+                  try:
+                      root_entries = ftp.nlst(target_base)
+                      print(f"Root entries in {target_base}: {[os.path.basename(e) for e in root_entries]}")
+                  except Exception as e:
+                      print(f"Could not list {target_base}: {e}")
+
+                  # Inspect public_html/index.php and auto-repair if it still points to deleted beta.carematebd.com
+                  try:
+                      idx_chunks = []
+                      ftp.retrbinary(f"RETR {target_base}/public_html/index.php", idx_chunks.append)
+                      idx_content = b"".join(idx_chunks).decode('utf-8', errors='replace')
+                      print(f"Current public_html/index.php:\n{idx_content}")
+                      has_vendor = False
+                      try:
+                          ftp.size(f"{target_base}/vendor/autoload.php")
+                          has_vendor = True
+                      except Exception:
+                          has_vendor = False
+                      has_env = False
+                      try:
+                          ftp.size(f"{target_base}/.env")
+                          has_env = True
+                      except Exception:
+                          has_env = False
+                      print(f"Check {target_base}: has_vendor={has_vendor}, has_env={has_env}")
+                      if 'beta.carematebd.com' in idx_content and has_vendor:
+                          with open('public/index.php', 'rb') as f:
+                              ftp.storbinary(f"STOR {target_base}/public_html/index.php", f)
+                          print(f"REPAIRED: {target_base}/public_html/index.php now points to {target_base}")
+                  except Exception as e:
+                      print(f"Note inspecting index.php: {e}")
+
                   for rel_path in files_to_sync:
                       if not os.path.isfile(rel_path):
                           continue
