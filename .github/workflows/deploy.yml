@@ -20,6 +20,25 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Setup PHP 8.4 for production vendor recovery
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Build production vendor.zip
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+          python3 -c "
+          import os, zipfile
+          with zipfile.ZipFile('vendor.zip', 'w', zipfile.ZIP_DEFLATED) as zf:
+              for root, dirs, files in os.walk('vendor'):
+                  for f in files:
+                      full = os.path.join(root, f)
+                      zf.write(full, full)
+          print('Created vendor.zip:', os.path.getsize('vendor.zip'), 'bytes')
+          "
+
       - name: Upload changed files and clear compiled Blade views
         env:
           FTP_HOST: ${{ secrets.FTP_HOST || vars.FTP_HOST || 'drh3.hostwhitelabel.com' }}
@@ -133,6 +152,23 @@ jobs:
                           with open('public/index.php', 'rb') as f:
                               ftp.storbinary(f"STOR {target_base}/public_html/index.php", f)
                           print(f"REPAIRED: {target_base}/public_html/index.php now points to {target_base}")
+                      # Check if vendor/autoload.php is a broken stub pointing to beta.carematebd.com
+                      try:
+                          auto_chunks = []
+                          ftp.retrbinary(f"RETR {target_base}/vendor/autoload.php", auto_chunks.append)
+                          auto_content = b"".join(auto_chunks).decode('utf-8', errors='replace')
+                          if 'beta.carematebd.com' in auto_content and os.path.isfile('vendor.zip'):
+                              print("Detected broken beta.carematebd.com vendor stub! Uploading vendor.zip...")
+                              with open('vendor.zip', 'rb') as vf:
+                                  ftp.storbinary(f"STOR {target_base}/vendor.zip", vf)
+                              print(f"Uploaded {target_base}/vendor.zip successfully!")
+                      except Exception as ve:
+                          print(f"Note checking vendor/autoload.php: {ve}")
+                          if os.path.isfile('vendor.zip'):
+                              with open('vendor.zip', 'rb') as vf:
+                                  ftp.storbinary(f"STOR {target_base}/vendor.zip", vf)
+                              print(f"Uploaded {target_base}/vendor.zip (fallback)!")
+
                   except Exception as e:
                       print(f"Note inspecting index.php: {e}")
 
