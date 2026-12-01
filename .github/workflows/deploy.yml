@@ -170,11 +170,11 @@ jobs:
                   try:
                       ftp.cwd(f"{target_base}/bootstrap/cache")
                       for name in ftp.nlst():
-                          if name.startswith('routes') and name.endswith('.php'):
+                          if name.endswith('.php'):
                               ftp.delete(name)
-                              print(f"Cleared cached route file {name} in {target_base}.")
+                              print(f"Cleared bootstrap cache file {name} in {target_base}.")
                   except Exception as e:
-                      print(f"Note while clearing route cache in {target_base}: {e}")
+                      print(f"Note while clearing bootstrap cache in {target_base}: {e}")
 
               ftp.quit()
               print("DEPLOY SUCCESS")
