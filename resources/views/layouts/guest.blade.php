@@ -289,16 +289,6 @@
             font-weight: 800 !important;
             background: rgba(13, 148, 136, 0.12);
         }
-        .desktop-nav-link.nav-active::after {
-            content: '';
-            position: absolute;
-            left: 14px;
-            right: 14px;
-            bottom: 3px;
-            height: 2.5px;
-            border-radius: 999px;
-            background: #0d9488;
-        }
         .mobile-nav-link.nav-active {
             background: rgba(13, 148, 136, 0.12) !important;
             color: #0a394a !important;
