@@ -132,169 +132,38 @@ class HomeController extends Controller
         $lon = $request->query('lon');
 
         if ($lat && $lon) {
-            $cleanPart = static function (?string $value): ?string {
-                if ($value === null) {
-                    return null;
-                }
-                $cleaned = trim(preg_replace('/\b(Subdistrict|Upazila|District|Division|Metropolitan|City Corporation)\b/i', '', $value) ?? $value);
-                $cleaned = trim($cleaned, " ,-\t\n\r");
-
-                return $cleaned !== '' ? $cleaned : null;
-            };
-
-            $buildUniqueParts = static function (array $candidates): array {
-                $parts = [];
-                $seen = [];
-                foreach ($candidates as $item) {
-                    $val = trim((string) $item);
-                    if ($val === '' || strcasecmp($val, 'Bangladesh') === 0) {
-                        continue;
-                    }
-                    $key = strtolower(preg_replace('/[^a-z0-9]/i', '', $val) ?? $val);
-                    if ($key === '' || isset($seen[$key])) {
-                        continue;
-                    }
-                    $seen[$key] = true;
-                    $parts[] = $val;
-                    if (count($parts) >= 3) {
-                        break;
-                    }
-                }
-
-                return $parts;
-            };
-
-            // 1. Optional Google Maps Reverse Geocoding (highest Union/Road/Village precision in Bangladesh when API key is configured)
-            $googleMapsKey = trim((string) Setting::get('google_maps_api_key', ''));
-            if ($googleMapsKey !== '') {
-                try {
-                    $gRes = Http::timeout(4)->get('https://maps.googleapis.com/maps/api/geocode/json', [
-                        'latlng' => "{$lat},{$lon}",
-                        'language' => 'en',
-                        'key' => $googleMapsKey,
-                    ]);
-
-                    if ($gRes->successful() && $gRes->json('status') === 'OK') {
-                        $components = $gRes->json('results.0.address_components') ?? [];
-                        $byType = [];
-                        foreach ($components as $comp) {
-                            foreach ($comp['types'] ?? [] as $type) {
-                                $byType[$type] ??= $comp['long_name'] ?? '';
-                            }
-                        }
-
-                        $granular = $byType['sublocality_level_2']
-                            ?? $byType['sublocality_level_1']
-                            ?? $byType['sublocality']
-                            ?? $byType['neighborhood']
-                            ?? $byType['administrative_area_level_4']
-                            ?? $byType['route']
-                            ?? null;
-
-                        $upazilaOrCity = $cleanPart($byType['locality'] ?? $byType['administrative_area_level_3'] ?? null);
-                        $district = $cleanPart($byType['administrative_area_level_2'] ?? null);
-
-                        $parts = $buildUniqueParts([$granular, $upazilaOrCity, $district]);
-                        if ($parts !== []) {
-                            $searchArea = $upazilaOrCity ?: $parts[0];
-
-                            return response()->json([
-                                'success' => true,
-                                'area' => $searchArea,
-                                'city' => $district ?: ($upazilaOrCity ?: 'Dhaka'),
-                                'display' => implode(', ', $parts),
-                                'source' => 'gps',
-                            ]);
-                        }
-                    }
-                } catch (\Throwable) {
-                    // Fall through to OpenStreetMap Nominatim
-                }
-            }
-
-            // 2. OpenStreetMap Nominatim (zoom=18 + full Bangladesh Union/Village/Road/Upazila/District hierarchy)
             try {
                 $response = Http::withHeaders([
                     'User-Agent' => 'CareMateBD/1.0 (contact@carematebd.com)',
-                ])->timeout(5)->get('https://nominatim.openstreetmap.org/reverse', [
+                ])->timeout(4)->get('https://nominatim.openstreetmap.org/reverse', [
                     'format' => 'jsonv2',
                     'lat' => $lat,
                     'lon' => $lon,
-                    'zoom' => 18,
-                    'addressdetails' => 1,
                     'accept-language' => 'en',
                 ]);
 
                 if ($response->successful()) {
                     $address = $response->json('address') ?? [];
-                    $placeName = trim((string) ($response->json('name') ?? ''));
+                    $suburb = $address['suburb'] ?? $address['neighbourhood'] ?? $address['residential'] ?? $address['quarter'] ?? $address['city_district'] ?? $address['subdistrict'] ?? null;
+                    $city = $address['city'] ?? $address['town'] ?? $address['state'] ?? 'Dhaka';
 
-                    $granular = $address['neighbourhood']
-                        ?? $address['suburb']
-                        ?? $address['quarter']
-                        ?? $address['residential']
-                        ?? $address['village']
-                        ?? $address['hamlet']
-                        ?? $address['locality']
-                        ?? $address['isolated_dwelling']
-                        ?? $address['municipality']
-                        ?? $address['road']
-                        ?? ($placeName !== '' ? $placeName : null);
-
-                    $upazilaOrCity = $cleanPart(
-                        $address['city']
-                        ?? $address['town']
-                        ?? $address['city_district']
-                        ?? $address['subdistrict']
-                        ?? $address['county']
-                        ?? null
-                    );
-
-                    $district = $cleanPart($address['state_district'] ?? null);
-                    $division = $cleanPart($address['state'] ?? null);
-
-                    // If Nominatim didn't find a fine-grained union/village/road, enrich with BigDataCloud admin levels
-                    if ($granular === null || (isset($upazilaOrCity) && strcasecmp((string) $granular, $upazilaOrCity) === 0)) {
-                        try {
-                            $bdc = Http::timeout(3)->get('https://api.bigdatacloud.net/data/reverse-geocode-client', [
-                                'latitude' => $lat,
-                                'longitude' => $lon,
-                                'localityLanguage' => 'en',
-                            ]);
-                            if ($bdc->successful()) {
-                                $bdcLocality = trim((string) ($bdc->json('locality') ?? ''));
-                                $adminList = $bdc->json('localityInfo.administrative') ?? [];
-                                $fineAdmin = null;
-                                foreach ($adminList as $adm) {
-                                    if (($adm['adminLevel'] ?? 0) >= 7 && ! empty($adm['name'])) {
-                                        $fineAdmin = trim((string) $adm['name']);
-                                    }
-                                }
-                                if ($fineAdmin !== null && $fineAdmin !== '') {
-                                    $granular = $fineAdmin;
-                                } elseif ($bdcLocality !== '' && (! $upazilaOrCity || strcasecmp($bdcLocality, $upazilaOrCity) !== 0)) {
-                                    $granular = $bdcLocality;
-                                }
-                            }
-                        } catch (\Throwable) {
-                            // Ignore enrichment failure
-                        }
-                    }
-
-                    $parts = $buildUniqueParts([$granular, $upazilaOrCity, $district ?: $division]);
-
-                    if ($parts !== []) {
-                        $searchArea = $upazilaOrCity ?: $parts[0];
-                        $display = count($parts) === 1 ? "{$parts[0]}, Bangladesh" : implode(', ', $parts);
-
+                    if ($suburb) {
                         return response()->json([
                             'success' => true,
-                            'area' => $searchArea,
-                            'city' => $district ?: ($upazilaOrCity ?: 'Dhaka'),
-                            'display' => $display,
+                            'area' => $suburb,
+                            'city' => $city,
+                            'display' => "{$suburb}, {$city}",
                             'source' => 'gps',
                         ]);
                     }
+
+                    return response()->json([
+                        'success' => true,
+                        'area' => $city,
+                        'city' => $city,
+                        'display' => "{$city}, Bangladesh",
+                        'source' => 'gps',
+                    ]);
                 }
             } catch (\Throwable $e) {
                 // Ignore and fall back to coordinate approximation
@@ -374,8 +243,6 @@ class HomeController extends Controller
     {
         $services = Service::where('is_active', true)->get();
         $caregivers = Caregiver::publiclyVisible()->get();
-        BlogPost::ensureTableExistsAndSeeded();
-        $blogPosts = BlogPost::published()->orderByDesc('published_at')->get();
         BlogPost::ensureTableExistsAndSeeded();
         $blogPosts = BlogPost::published()->orderByDesc('published_at')->get();
 

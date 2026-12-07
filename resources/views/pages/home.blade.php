@@ -1495,56 +1495,38 @@
                 return;
             }
 
-            const handleGeoSuccess = async (position) => {
-                try {
-                    const lat = position.coords.latitude;
-                    const lon = position.coords.longitude;
-                    const data = await detectLocationApi(lat, lon);
-                    if (data && data.success) {
-                        applyLocationValue(data.area, data.display, false);
-                        updateLocationStatus('{{ __("GPS Detected") }}');
-                    } else {
-                        await fallbackToNetworkLocation();
-                    }
-                } catch (err) {
-                    await fallbackToNetworkLocation();
-                } finally {
-                    if (pinIcon) pinIcon.classList.remove('locating');
-                    if (gpsBtn) gpsBtn.disabled = false;
-                }
-            };
-
-            const finishWithFallback = async (isPermissionDenied = false) => {
-                if (userInitiated && isPermissionDenied) {
-                    updateLocationStatus('{{ __("Permission Off") }}');
-                }
-                await fallbackToNetworkLocation();
-                if (pinIcon) pinIcon.classList.remove('locating');
-                if (gpsBtn) gpsBtn.disabled = false;
-            };
-
-            const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
-
             navigator.geolocation.getCurrentPosition(
-                handleGeoSuccess,
-                (error) => {
-                    if (error.code === error.PERMISSION_DENIED) {
-                        finishWithFallback(true);
-                        return;
-                    }
-                    if (isMobileDevice) {
-                        navigator.geolocation.getCurrentPosition(
-                            handleGeoSuccess,
-                            () => finishWithFallback(false),
-                            { timeout: 10000, enableHighAccuracy: false, maximumAge: 300000 }
-                        );
-                    } else {
-                        finishWithFallback(false);
+                async (position) => {
+                    try {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        const data = await detectLocationApi(lat, lon);
+                        if (data && data.success) {
+                            applyLocationValue(data.area, data.display, false);
+                            updateLocationStatus('{{ __("GPS Detected") }}');
+                        } else {
+                            await fallbackToNetworkLocation();
+                        }
+                    } catch (err) {
+                        await fallbackToNetworkLocation();
+                    } finally {
+                        if (pinIcon) pinIcon.classList.remove('locating');
+                        if (gpsBtn) gpsBtn.disabled = false;
                     }
                 },
-                isMobileDevice
-                    ? { timeout: 10000, enableHighAccuracy: true, maximumAge: 60000 }
-                    : { timeout: 10000, enableHighAccuracy: false, maximumAge: 300000 }
+                async (error) => {
+                    if (userInitiated) {
+                        if (error.code === error.PERMISSION_DENIED) {
+                            alert('{{ __("Location permission was denied. Please allow location access in your browser settings or select an area manually.") }}');
+                        } else {
+                            alert('{{ __("Could not detect GPS location. Falling back to network location.") }}');
+                        }
+                    }
+                    await fallbackToNetworkLocation();
+                    if (pinIcon) pinIcon.classList.remove('locating');
+                    if (gpsBtn) gpsBtn.disabled = false;
+                },
+                { timeout: 7000, enableHighAccuracy: true, maximumAge: 60000 }
             );
         }
 
