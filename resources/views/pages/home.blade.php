@@ -1526,7 +1526,7 @@
                     if (pinIcon) pinIcon.classList.remove('locating');
                     if (gpsBtn) gpsBtn.disabled = false;
                 },
-                { timeout: 7000, enableHighAccuracy: true, maximumAge: 60000 }
+                { timeout: 12000, enableHighAccuracy: true, maximumAge: 0 }
             );
         }
 
