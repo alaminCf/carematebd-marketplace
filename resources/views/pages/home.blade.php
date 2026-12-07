@@ -1523,6 +1523,8 @@
                 if (gpsBtn) gpsBtn.disabled = false;
             };
 
+            const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+
             navigator.geolocation.getCurrentPosition(
                 handleGeoSuccess,
                 (error) => {
@@ -1530,14 +1532,19 @@
                         finishWithFallback(true);
                         return;
                     }
-                    // Retry with standard Wi-Fi/OS accuracy (reliable on Mac/Windows desktop browsers)
-                    navigator.geolocation.getCurrentPosition(
-                        handleGeoSuccess,
-                        () => finishWithFallback(false),
-                        { timeout: 8000, enableHighAccuracy: false, maximumAge: 300000 }
-                    );
+                    if (isMobileDevice) {
+                        navigator.geolocation.getCurrentPosition(
+                            handleGeoSuccess,
+                            () => finishWithFallback(false),
+                            { timeout: 10000, enableHighAccuracy: false, maximumAge: 300000 }
+                        );
+                    } else {
+                        finishWithFallback(false);
+                    }
                 },
-                { timeout: 6000, enableHighAccuracy: true, maximumAge: 30000 }
+                isMobileDevice
+                    ? { timeout: 10000, enableHighAccuracy: true, maximumAge: 60000 }
+                    : { timeout: 10000, enableHighAccuracy: false, maximumAge: 300000 }
             );
         }
 
