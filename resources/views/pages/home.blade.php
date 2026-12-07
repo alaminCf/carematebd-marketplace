@@ -1495,38 +1495,49 @@
                 return;
             }
 
-            navigator.geolocation.getCurrentPosition(
-                async (position) => {
-                    try {
-                        const lat = position.coords.latitude;
-                        const lon = position.coords.longitude;
-                        const data = await detectLocationApi(lat, lon);
-                        if (data && data.success) {
-                            applyLocationValue(data.area, data.display, false);
-                            updateLocationStatus('{{ __("GPS Detected") }}');
-                        } else {
-                            await fallbackToNetworkLocation();
-                        }
-                    } catch (err) {
+            const handleGeoSuccess = async (position) => {
+                try {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    const data = await detectLocationApi(lat, lon);
+                    if (data && data.success) {
+                        applyLocationValue(data.area, data.display, false);
+                        updateLocationStatus('{{ __("GPS Detected") }}');
+                    } else {
                         await fallbackToNetworkLocation();
-                    } finally {
-                        if (pinIcon) pinIcon.classList.remove('locating');
-                        if (gpsBtn) gpsBtn.disabled = false;
                     }
-                },
-                async (error) => {
-                    if (userInitiated) {
-                        if (error.code === error.PERMISSION_DENIED) {
-                            alert('{{ __("Location permission was denied. Please allow location access in your browser settings or select an area manually.") }}');
-                        } else {
-                            alert('{{ __("Could not detect GPS location. Falling back to network location.") }}');
-                        }
-                    }
+                } catch (err) {
                     await fallbackToNetworkLocation();
+                } finally {
                     if (pinIcon) pinIcon.classList.remove('locating');
                     if (gpsBtn) gpsBtn.disabled = false;
+                }
+            };
+
+            const finishWithFallback = async (isPermissionDenied = false) => {
+                if (userInitiated && isPermissionDenied) {
+                    updateLocationStatus('{{ __("Permission Off") }}');
+                }
+                await fallbackToNetworkLocation();
+                if (pinIcon) pinIcon.classList.remove('locating');
+                if (gpsBtn) gpsBtn.disabled = false;
+            };
+
+            navigator.geolocation.getCurrentPosition(
+                handleGeoSuccess,
+                (error) => {
+                    if (error.code === error.PERMISSION_DENIED) {
+                        finishWithFallback(true);
+                        return;
+                    }
+                    // Retry with standard Wi-Fi/OS accuracy (reliable on Mac/Windows desktop browsers)
+                    navigator.geolocation.getCurrentPosition(
+                        handleGeoSuccess,
+                        () => finishWithFallback(false),
+                        { timeout: 8000, enableHighAccuracy: false, maximumAge: 300000 }
+                    );
                 },
-                { timeout: 12000, enableHighAccuracy: true, maximumAge: 0 }
+                { timeout: 6000, enableHighAccuracy: true, maximumAge: 30000 }
             );
         }
 
