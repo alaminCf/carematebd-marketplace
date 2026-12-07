@@ -109,4 +109,21 @@ class BlogTest extends TestCase
         $response->assertSee(route('blog.index'));
         $response->assertSee('complete-guide-hiring-verified-elderly-caregiver-dhaka');
     }
+
+    public function test_blog_links_render_clickably_and_navbar_highlights_active_page(): void
+    {
+        $post = BlogPost::factory()->create([
+            'title' => 'Clickable Link Test Article',
+            'slug' => 'clickable-link-test-article',
+            'content' => 'Visit [CareMate BD](https://www.carematebd.com) or https://example.com/guide and ignore [Bad](javascript:alert(1)).',
+        ]);
+
+        $response = $this->get(route('blog.show', $post->slug));
+
+        $response->assertOk();
+        $response->assertSee('<a href="https://www.carematebd.com">CareMate BD</a>', false);
+        $response->assertSee('<a href="https://example.com/guide" target="_blank" rel="noopener noreferrer">https://example.com/guide</a>', false);
+        $response->assertDontSee('href="javascript:', false);
+        $response->assertSee('desktop-nav-link nav-active', false);
+    }
 }

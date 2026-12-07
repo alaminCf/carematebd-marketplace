@@ -162,6 +162,7 @@
                         <button type="button" class="editor-toolbar-btn" onclick="insertBlogSnippet('quickBlogContent', '\n### Subheading\n')">+ Subheading</button>
                         <button type="button" class="editor-toolbar-btn" onclick="insertBlogSnippet('quickBlogContent', '\n- Point 1\n- Point 2\n')">+ Bullet List</button>
                         <button type="button" class="editor-toolbar-btn" onclick="insertBlogSnippet('quickBlogContent', '**important text**')">Bold</button>
+                        <button type="button" class="editor-toolbar-btn" onclick="insertBlogSnippet('quickBlogContent', '[CareMate BD](https://carematebd.com)')">+ Link</button>
                     </div>
                     <span id="quickWordCounter" style="font-size: 0.74rem; color: #64748b; font-weight: 600;">0 words • ~1 min read</span>
                 </div>

@@ -122,7 +122,69 @@ class BlogPost extends Model
 
         $formatInline = static function (string $text): string {
             $escaped = e($text);
+            $linkPlaceholders = [];
+
+            // 1. Convert Markdown links: [Label](https://... or /relative/path)
+            $escaped = preg_replace_callback(
+                '/\[([^\]]+)\]\(([^)\s]+)\)/',
+                static function (array $matches) use (&$linkPlaceholders): string {
+                    $label = $matches[1];
+                    $rawUrl = html_entity_decode($matches[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+                    // Allow only safe http(s), mailto, tel, or relative / paths
+                    if (! preg_match('#^(https?://|mailto:|tel:|/)#i', $rawUrl)) {
+                        return $matches[0];
+                    }
+
+                    $safeHref = e($rawUrl);
+                    $isExternal = (bool) preg_match('#^https?://#i', $rawUrl)
+                        && ! str_contains(strtolower($rawUrl), 'carematebd.com');
+
+                    $attrs = $isExternal
+                        ? ' target="_blank" rel="noopener noreferrer"'
+                        : '';
+
+                    $token = '%%LINK_TOKEN_'.count($linkPlaceholders).'%%';
+                    $linkPlaceholders[$token] = '<a href="'.$safeHref.'"'.$attrs.'>'.$label.'</a>';
+
+                    return $token;
+                },
+                $escaped
+            ) ?? $escaped;
+
+            // 2. Auto-link plain bare URLs (https://... or http://...)
+            $escaped = preg_replace_callback(
+                '#(?<!["\'=>])(https?://[^\s<]+)#i',
+                static function (array $matches) use (&$linkPlaceholders): string {
+                    $url = $matches[1];
+                    $trailing = '';
+
+                    while ($url !== '' && in_array(substr($url, -1), ['.', ',', ';', ':', '!', '?', ')'], true)) {
+                        $trailing = substr($url, -1).$trailing;
+                        $url = substr($url, 0, -1);
+                    }
+
+                    $rawUrl = html_entity_decode($url, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                    $safeHref = e($rawUrl);
+                    $isExternal = ! str_contains(strtolower($rawUrl), 'carematebd.com');
+                    $attrs = $isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+
+                    $token = '%%LINK_TOKEN_'.count($linkPlaceholders).'%%';
+                    $linkPlaceholders[$token] = '<a href="'.$safeHref.'"'.$attrs.'>'.$safeHref.'</a>'.$trailing;
+
+                    return $token;
+                },
+                $escaped
+            ) ?? $escaped;
+
+            // 3. Bold & italic formatting
             $escaped = preg_replace('/\*\*(.+?)\*\*/', '<strong>$1</strong>', $escaped) ?? $escaped;
+            $escaped = preg_replace('/(?<!\*)\*([^*]+?)\*(?!\*)/', '<em>$1</em>', $escaped) ?? $escaped;
+
+            // 4. Restore link HTML tokens
+            if ($linkPlaceholders !== []) {
+                $escaped = strtr($escaped, $linkPlaceholders);
+            }
 
             return $escaped;
         };

@@ -155,6 +155,7 @@
                         <button type="button" class="editor-toolbar-btn" onclick="insertEditSnippet('\n### Subheading\n')">+ Subheading</button>
                         <button type="button" class="editor-toolbar-btn" onclick="insertEditSnippet('\n- Point 1\n- Point 2\n')">+ Bullet List</button>
                         <button type="button" class="editor-toolbar-btn" onclick="insertEditSnippet('**important text**')">Bold</button>
+                        <button type="button" class="editor-toolbar-btn" onclick="insertEditSnippet('[CareMate BD](https://carematebd.com)')">+ Link</button>
                     </div>
                     <span id="editWordCounter" style="font-size: 0.74rem; color: #64748b; font-weight: 600;"></span>
                 </div>

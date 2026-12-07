@@ -269,6 +269,42 @@
             align-items: center !important;
             flex-shrink: 0 !important;
         }
+        .desktop-nav-link {
+            white-space: nowrap;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            text-decoration: none;
+            padding: 0.42rem 0.72rem;
+            border-radius: 999px;
+            position: relative;
+            transition: color 0.18s ease, background-color 0.18s ease;
+        }
+        .desktop-nav-link:hover {
+            color: #0a394a;
+            background: rgba(10, 57, 74, 0.06);
+        }
+        .desktop-nav-link.nav-active {
+            color: #0a394a !important;
+            font-weight: 800 !important;
+            background: rgba(13, 148, 136, 0.12);
+        }
+        .desktop-nav-link.nav-active::after {
+            content: '';
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 3px;
+            height: 2.5px;
+            border-radius: 999px;
+            background: #0d9488;
+        }
+        .mobile-nav-link.nav-active {
+            background: rgba(13, 148, 136, 0.12) !important;
+            color: #0a394a !important;
+            font-weight: 800 !important;
+            border-left: 3px solid #0d9488;
+        }
         .header-brand-logo img, .brand-logo-img {
             height: 40px !important;
             max-height: 40px !important;
@@ -1036,14 +1072,14 @@
             </a>
 
             <!-- Desktop Nav Links -->
-            <nav class="desktop-nav" style="display: flex; align-items: center; gap: clamp(0.75rem, 1.2vw, 1.35rem); flex-shrink: 0;">
-                <a href="{{ route('services.index') }}" style="white-space: nowrap; font-weight: 600; color: var(--text-secondary); font-size: 0.92rem; text-decoration: none; padding: 0.35rem 0.2rem;">{{ __('Services') }}</a>
-                <a href="{{ route('marketplace.index') }}" style="white-space: nowrap; font-weight: 600; color: var(--text-secondary); font-size: 0.92rem; text-decoration: none; padding: 0.35rem 0.2rem;">{{ __('Caregivers') }}</a>
-                <a href="{{ route('how-it-works') }}" style="white-space: nowrap; font-weight: 600; color: var(--text-secondary); font-size: 0.92rem; text-decoration: none; padding: 0.35rem 0.2rem;">{{ __('How It Works') }}</a>
-                <a href="{{ route('blog.index') }}" style="white-space: nowrap; font-weight: 600; color: var(--text-secondary); font-size: 0.92rem; text-decoration: none; padding: 0.35rem 0.2rem;">{{ __('Blog') }}</a>
-                <a href="{{ route('about') }}" style="white-space: nowrap; font-weight: 600; color: var(--text-secondary); font-size: 0.92rem; text-decoration: none; padding: 0.35rem 0.2rem;">{{ __('About') }}</a>
-                <a href="{{ route('faq') }}" style="white-space: nowrap; font-weight: 600; color: var(--text-secondary); font-size: 0.92rem; text-decoration: none; padding: 0.35rem 0.2rem;">{{ __('FAQ') }}</a>
-                <a href="{{ route('contact') }}" style="white-space: nowrap; font-weight: 600; color: var(--text-secondary); font-size: 0.92rem; text-decoration: none; padding: 0.35rem 0.2rem;">{{ __('Contact') }}</a>
+            <nav class="desktop-nav" style="display: flex; align-items: center; gap: clamp(0.25rem, 0.65vw, 0.55rem); flex-shrink: 0;">
+                <a href="{{ route('services.index') }}" class="desktop-nav-link {{ request()->routeIs('services.*') ? 'nav-active' : '' }}" @if (request()->routeIs('services.*')) aria-current="page" @endif>{{ __('Services') }}</a>
+                <a href="{{ route('marketplace.index') }}" class="desktop-nav-link {{ request()->routeIs('marketplace.*') ? 'nav-active' : '' }}" @if (request()->routeIs('marketplace.*')) aria-current="page" @endif>{{ __('Caregivers') }}</a>
+                <a href="{{ route('how-it-works') }}" class="desktop-nav-link {{ request()->routeIs('how-it-works') ? 'nav-active' : '' }}" @if (request()->routeIs('how-it-works')) aria-current="page" @endif>{{ __('How It Works') }}</a>
+                <a href="{{ route('blog.index') }}" class="desktop-nav-link {{ request()->routeIs('blog.*') ? 'nav-active' : '' }}" @if (request()->routeIs('blog.*')) aria-current="page" @endif>{{ __('Blog') }}</a>
+                <a href="{{ route('about') }}" class="desktop-nav-link {{ request()->routeIs('about') ? 'nav-active' : '' }}" @if (request()->routeIs('about')) aria-current="page" @endif>{{ __('About') }}</a>
+                <a href="{{ route('faq') }}" class="desktop-nav-link {{ request()->routeIs('faq') ? 'nav-active' : '' }}" @if (request()->routeIs('faq')) aria-current="page" @endif>{{ __('FAQ') }}</a>
+                <a href="{{ route('contact') }}" class="desktop-nav-link {{ request()->routeIs('contact') ? 'nav-active' : '' }}" @if (request()->routeIs('contact')) aria-current="page" @endif>{{ __('Contact') }}</a>
             </nav>
 
             <!-- Actions -->
@@ -1114,31 +1150,31 @@
         <!-- Mobile Navigation Drawer -->
         <div id="mobileNavDrawer" class="mobile-nav-drawer">
             <div style="display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1.25rem;">
-                <a href="{{ route('services.index') }}" class="mobile-nav-link">
+                <a href="{{ route('services.index') }}" class="mobile-nav-link {{ request()->routeIs('services.*') ? 'nav-active' : '' }}">
                     <span>🏥 {{ __('Care Services') }}</span>
                     <span>→</span>
                 </a>
-                <a href="{{ route('marketplace.index') }}" class="mobile-nav-link">
+                <a href="{{ route('marketplace.index') }}" class="mobile-nav-link {{ request()->routeIs('marketplace.*') ? 'nav-active' : '' }}">
                     <span>👩‍⚕️ {{ __('Browse Caregivers') }}</span>
                     <span>→</span>
                 </a>
-                <a href="{{ route('how-it-works') }}" class="mobile-nav-link">
+                <a href="{{ route('how-it-works') }}" class="mobile-nav-link {{ request()->routeIs('how-it-works') ? 'nav-active' : '' }}">
                     <span>🔍 {{ __('How It Works') }}</span>
                     <span>→</span>
                 </a>
-                <a href="{{ route('about') }}" class="mobile-nav-link">
+                <a href="{{ route('about') }}" class="mobile-nav-link {{ request()->routeIs('about') ? 'nav-active' : '' }}">
                     <span>🛡️ {{ __('Safety & Verification') }}</span>
                     <span>→</span>
                 </a>
-                <a href="{{ route('blog.index') }}" class="mobile-nav-link">
+                <a href="{{ route('blog.index') }}" class="mobile-nav-link {{ request()->routeIs('blog.*') ? 'nav-active' : '' }}">
                     <span>📰 {{ __('Blog & Care Guides') }}</span>
                     <span>→</span>
                 </a>
-                <a href="{{ route('faq') }}" class="mobile-nav-link">
+                <a href="{{ route('faq') }}" class="mobile-nav-link {{ request()->routeIs('faq') ? 'nav-active' : '' }}">
                     <span>❓ {{ __('Frequently Asked Questions') }}</span>
                     <span>→</span>
                 </a>
-                <a href="{{ route('contact') }}" class="mobile-nav-link">
+                <a href="{{ route('contact') }}" class="mobile-nav-link {{ request()->routeIs('contact') ? 'nav-active' : '' }}">
                     <span>📞 {{ __('Contact & Support') }}</span>
                     <span>→</span>
                 </a>

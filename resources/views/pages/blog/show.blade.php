@@ -50,6 +50,17 @@
             color: #0f172a;
             font-weight: 700;
         }
+        .article-prose a {
+            color: #0d9488;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            text-decoration-thickness: 1.5px;
+            transition: color 0.16s ease;
+        }
+        .article-prose a:hover {
+            color: #0a394a;
+        }
         .related-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
